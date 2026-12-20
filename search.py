@@ -135,3 +135,40 @@ def best_move(board, depth, eval_fn=evaluate):
     """The column the AI plays."""
     result = minimax(board, depth, -10000000, 10000000, True, eval_fn)
     return result[1]
+def minimax_no_pruning(board, depth, maximizing):
+    """Same search as minimax, but without alpha-beta. For comparison only."""
+    global nodes_searched
+    nodes_searched = nodes_searched + 1
+
+    if check_win(board, AI):
+        return (WIN_SCORE + depth, None)
+    if check_win(board, HUMAN):
+        return (-WIN_SCORE - depth, None)
+
+    valid_moves = get_valid_moves(board)
+    if len(valid_moves) == 0:
+        return (0, None)
+    if depth == 0:
+        return (evaluate(board, AI), None)
+
+    moves = order_moves(valid_moves)
+    best_col = moves[0]
+
+    if maximizing:
+        best_score = -10000000
+        for col in moves:
+            child = drop_disc(board, col, AI)
+            score = minimax_no_pruning(child, depth - 1, False)[0]
+            if score > best_score:
+                best_score = score
+                best_col = col
+        return (best_score, best_col)
+    else:
+        best_score = 10000000
+        for col in moves:
+            child = drop_disc(board, col, HUMAN)
+            score = minimax_no_pruning(child, depth - 1, True)[0]
+            if score < best_score:
+                best_score = score
+                best_col = col
+        return (best_score, best_col)
